@@ -1,0 +1,18 @@
+# Rust build artifacts & binaries
+/target/
+**/*.rs.bk
+*.exe
+*.pdb
+*.dll
+*.zip
+
+# Python E2E cache
+__pycache__/
+*.py[cod]
+
+# Private keys & wallet files (NEVER commit)
+wallet.json
+*.wallet.json
+*.key
+*.wif
+*.log

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bitcoin Solo Miner — Mainnet Control</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="alert-banner" class="alert-banner hidden" role="status" aria-live="polite">
+      <span id="alert-message"></span>
+      <button id="btn-dismiss-alert" class="btn-icon" type="button" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z" fill="#8B5CF6"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1>Bitcoin Solo Miner</h1>
+            <span class="badge badge-mainnet">Mainnet</span>
+          </div>
+          <p class="brand-subtitle">Direct Solo Stratum &amp; Dual Hardware Console</p>
+        </div>
+      </div>
+
+      <div class="status-pills">
+        <div id="pill-engine" class="pill pill-neutral">
+          <span class="dot"></span>
+          <span id="pill-engine-text">Idle</span>
+        </div>
+        <div id="pill-pool" class="pill pill-neutral">
+          <span class="dot"></span>
+          <span id="pill-pool-text">Pool: Disconnected</span>
+        </div>
+        <div id="pill-audit" class="pill pill-neutral">
+          <span class="dot"></span>
+          <span id="pill-audit-text">Payout Audit: Pending</span>
+        </div>
+        <div id="pill-height" class="pill pill-neutral mono">
+          <span id="pill-height-text">Block —</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Key Performance Metrics">
+      <article class="card kpi-card">
+        <div class="kpi-label">Total Hashrate</div>
+        <div class="kpi-value mono"><span id="kpi-total-ghs">0.000</span> <span class="kpi-unit">GH/s</span></div>
+        <div class="kpi-meta mono" id="kpi-breakdown">GPU 0.000 · CPU 0.000 GH/s</div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-label">Smoothed / Peak</div>
+        <div class="kpi-value mono"><span id="kpi-smoothed-ghs">0.000</span> <span class="kpi-unit">GH/s</span></div>
+        <div class="kpi-meta mono">Peak <span id="kpi-peak-ghs">0.000</span> GH/s</div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-label">Shares</div>
+        <div class="shares-row mono">
+          <div class="share-stat">
+            <span class="share-num text-ok" id="kpi-accepted">0</span>
+            <span class="share-lbl">Accepted</span>
+          </div>
+          <div class="share-stat">
+            <span class="share-num text-err" id="kpi-rejected">0</span>
+            <span class="share-lbl">Rejected</span>
+          </div>
+          <div class="share-stat">
+            <span class="share-num text-warn" id="kpi-stale">0</span>
+            <span class="share-lbl">Stale</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-label">Best Share Difficulty</div>
+        <div class="kpi-value mono" id="kpi-best-diff">0.000</div>
+        <div class="kpi-meta mono">Session Diff <span id="kpi-session-diff">—</span></div>
+      </article>
+    </section>
+
+    <main class="workspace-grid">
+      <div class="col-left">
+        <section class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h2>Live Hashrate Telemetry</h2>
+              <p class="card-subtitle">Real-time combined throughput in GH/s</p>
+            </div>
+            <div class="chart-legend mono">
+              <span class="legend-chip"><span class="legend-swatch"></span>Total GH/s</span>
+              <span id="chart-scale-max" class="legend-scale">Scale: 0.10 GH/s</span>
+            </div>
+          </div>
+          <div class="chart-frame">
+            <svg id="hashrate-chart" viewBox="0 0 720 220" preserveAspectRatio="none" role="img" aria-label="Live GH/s hashrate chart">
+              <defs>
+                <linearGradient id="violetAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.38"/>
+                  <stop offset="100%" stop-color="#7C3AED" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="40" x2="720" y2="40" class="chart-grid"/>
+              <line x1="0" y1="100" x2="720" y2="100" class="chart-grid"/>
+              <line x1="0" y1="160" x2="720" y2="160" class="chart-grid"/>
+              <line x1="0" y1="210" x2="720" y2="210" class="chart-axis"/>
+              <path id="chart-area" d="" fill="url(#violetAreaGrad)"/>
+              <path id="chart-line" d="" fill="none" stroke="#8B5CF6" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </section>
+
+        <section class="card activity-card">
+          <div class="card-header">
+            <div>
+              <h2>Live Activity Feed</h2>
+              <p class="card-subtitle">Pool handshake, payout verification, and share events</p>
+            </div>
+            <span id="activity-count" class="badge mono">0 events</span>
+          </div>
+          <ul id="activity-feed" class="activity-list">
+            <li class="activity-empty">Waiting for telemetry events…</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="col-right">
+        <section class="card wallet-card">
+          <div class="card-header">
+            <div>
+              <h2>Bitcoin Wallet</h2>
+              <p class="card-subtitle">Native SegWit P2WPKH payout address</p>
+            </div>
+            <span id="wallet-status-badge" class="badge">Not Loaded</span>
+          </div>
+
+          <div class="btn-row">
+            <button id="btn-wallet-gen" class="btn btn-primary" type="button">Generate Wallet</button>
+            <button id="btn-wallet-load" class="btn btn-secondary" type="button">Load Wallet</button>
+          </div>
+
+          <div class="field-block">
+            <div class="field-label">Payout Address</div>
+            <div class="address-box">
+              <span id="wallet-address" class="mono address-text">No active wallet</span>
+              <button id="btn-copy-addr" class="btn btn-ghost btn-sm" type="button" disabled>Copy</button>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <div class="meta-item">
+              <span class="field-label">Public Key</span>
+              <span id="wallet-pubkey" class="mono meta-val">—</span>
+            </div>
+          </div>
+
+          <div class="wallet-links-row">
+            <a id="link-public-pool" class="external-link" href="https://web.public-pool.io" target="_blank" rel="noopener noreferrer">
+              View Stats on web.public-pool.io &#8599;
+            </a>
+            <button id="btn-open-wif" class="btn btn-ghost btn-sm" type="button" disabled>Backup WIF</button>
+          </div>
+
+          <div id="wif-panel" class="wif-panel hidden">
+            <div class="wif-warning">
+              Private key backup grants full spend authority over funds sent to this address. Never share or expose it on screen.
+            </div>
+            <label class="checkbox-row">
+              <input id="wif-confirm-check" type="checkbox">
+              <span>I understand this key controls all funds at this address</span>
+            </label>
+            <div class="btn-row">
+              <button id="btn-wif-reveal" class="btn btn-danger btn-sm" type="button" disabled>Confirm &amp; Reveal WIF</button>
+              <button id="btn-wif-close" class="btn btn-ghost btn-sm" type="button">Close</button>
+            </div>
+            <div id="wif-secret-box" class="wif-secret-box hidden">
+              <div class="wif-secret-header">
+                <span class="field-label">Compressed WIF</span>
+                <span id="wif-countdown" class="mono text-warn">Auto-hiding in 30s</span>
+              </div>
+              <div id="wif-value" class="mono wif-value"></div>
+              <div class="btn-row">
+                <button id="btn-copy-wif" class="btn btn-secondary btn-sm" type="button">Copy WIF</button>
+                <button id="btn-hide-wif" class="btn btn-ghost btn-sm" type="button">Hide Key</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card controls-card">
+          <div class="card-header">
+            <div>
+              <h2>Mining &amp; Pool Controls</h2>
+              <p class="card-subtitle">Hardware workers and Stratum V1 configuration</p>
+            </div>
+          </div>
+
+          <div class="device-list">
+            <div class="device-row">
+              <div class="device-info">
+                <div class="device-title-row">
+                  <span class="device-name">GPU Worker</span>
+                  <span id="gpu-badge" class="badge">Idle</span>
+                </div>
+                <div id="gpu-detail" class="device-detail mono">Checking GPU availability…</div>
+              </div>
+              <div class="device-actions">
+                <label class="switch-label">
+                  <input id="chk-gpu" type="checkbox" checked>
+                  <span>Enable</span>
+                </label>
+                <button id="btn-toggle-gpu" class="btn btn-secondary btn-sm" type="button">Start GPU</button>
+              </div>
+            </div>
+
+            <div class="device-row">
+              <div class="device-info">
+                <div class="device-title-row">
+                  <span class="device-name">CPU Worker</span>
+                  <span id="cpu-badge" class="badge">Idle</span>
+                </div>
+                <div id="cpu-detail" class="device-detail mono">Multi-core CPU threads ready</div>
+              </div>
+              <div class="device-actions">
+                <label class="switch-label">
+                  <input id="chk-cpu" type="checkbox" checked>
+                  <span>Enable</span>
+                </label>
+                <button id="btn-toggle-cpu" class="btn btn-secondary btn-sm" type="button">Start CPU</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row master-controls">
+            <button id="btn-start-mining" class="btn btn-primary" type="button">Start Mining</button>
+            <button id="btn-stop-mining" class="btn btn-secondary" type="button">Stop Mining</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <form id="config-form" class="config-form">
+            <div class="form-grid">
+              <label class="form-field">
+                <span class="field-label">Pool Preset</span>
+                <select id="pool-preset" class="input">
+                  <option value="public-pool.io:3333">public-pool.io:3333 (Default)</option>
+                  <option value="solo.ckpool.org:3333">solo.ckpool.org:3333</option>
+                  <option value="custom">Custom Endpoint</option>
+                </select>
+              </label>
+
+              <label class="form-field">
+                <span class="field-label">Pool Endpoint</span>
+                <input id="input-pool" class="input mono" type="text" value="public-pool.io:3333" placeholder="host:port" autocomplete="off">
+              </label>
+
+              <label class="form-field">
+                <span class="field-label">Suggested Difficulty</span>
+                <input id="input-diff" class="input mono" type="number" step="any" min="0.0001" value="2">
+              </label>
+
+              <label class="form-field">
+                <span class="field-label">Worker Name</span>
+                <input id="input-worker" class="input mono" type="text" value="rig1" placeholder="rig1" autocomplete="off">
+              </label>
+            </div>
+            <div class="btn-row">
+              <button id="btn-apply-config" class="btn btn-secondary" type="submit">Apply Config</button>
+              <span id="config-feedback" class="config-feedback"></span>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
